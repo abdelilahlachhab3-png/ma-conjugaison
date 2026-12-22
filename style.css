@@ -25,8 +25,11 @@ h1, h2, h3, p { margin: 0; }
 
 .top { display: flex; align-items: center; gap: 20px; padding: 10px 20px; padding-top: max(10px, env(safe-area-inset-top)); background: var(--sheet); border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.top .print-m { display: none; }
+.btn[hidden] { display: none; }
+.top nav button { border: 0; background: none; } .top nav button:disabled { opacity: .45; cursor: default; }
 .top nav { display: flex; gap: 4px; margin-left: auto; }
-.top nav a { display: flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 8px; color: var(--soft); text-decoration: none; font-weight: 600; font-size: .94rem; }
+.top nav a, .top nav button { display: flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 8px; color: var(--soft); text-decoration: none; font-weight: 600; font-size: .94rem; }
 .top nav a[aria-current] { color: var(--blue); background: var(--blue-bg); }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
@@ -92,10 +95,30 @@ h2 { font-size: 1.3rem; margin-top: 34px; margin-bottom: 12px; }
 .ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Geeza Pro", Tahoma, sans-serif; line-height: 1.75; }
 .exs li > div { flex: 1; min-width: 0; }
 .exs .ar { font-size: 1.12rem; text-align: right; }
+.auto { font-family: "Segoe UI", system-ui, sans-serif; font-size: .75rem; color: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; margin-inline-start: 4px; white-space: nowrap; }
 .head .tr.ar { font-size: 1.3rem; text-align: left; margin-top: 2px; }
 #list small.ar { font-size: .95rem; text-align: left; }
 mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 2px; }
 .note { color: var(--soft); font-size: .9rem; margin-top: 8px; max-width: 70ch; }
+
+/* Règles */
+.tense h3 a { text-decoration-style: dotted; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.rules { display: grid; gap: 8px; max-width: 820px; }
+.rules details { background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; scroll-margin-top: 12px; }
+.rules summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 12px 16px; cursor: pointer; font-weight: 600; list-style: none; }
+.rules summary::-webkit-details-marker { display: none; }
+.rules summary > span:first-child::before { content: "+"; display: inline-block; width: 1.2em; color: var(--red); }
+.rules details[open] summary > span:first-child::before { content: "–"; }
+.rules summary .ar { font-weight: 400; color: var(--soft); }
+.rule { padding: 4px 16px 16px; display: grid; gap: 12px; min-width: 0; }
+.rule b { color: var(--red); }
+.rule ul { margin: 0; padding-left: 20px; } .rule li { margin: 4px 0; }
+.rule .form { background: var(--blue-bg); border-radius: 8px; padding: 10px 14px; }
+.rule > .ar { font-size: 1.12rem; border-top: 1px solid var(--line); padding-top: 10px; }
+.tw { overflow-x: auto; }
+.rule table { border-collapse: collapse; min-width: 60%; }
+.rule th, .rule td { border: 1px solid var(--line); padding: 6px 12px; text-align: left; }
+.rule th { background: var(--blue-bg); color: var(--blue); }
 
 /* Choix du thème */
 .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 14px; max-width: 760px; }
@@ -129,7 +152,9 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 @media (max-width: 820px) {
   .top { flex-wrap: wrap; gap: 10px; padding-inline: 14px; justify-content: space-between; }
   .top nav { position: fixed; inset: auto 0 0 0; z-index: 5; background: var(--sheet); border-top: 1px solid var(--line); justify-content: space-around; padding: 5px 4px max(5px, env(safe-area-inset-bottom)); }
-  .top nav a { flex-direction: column; gap: 1px; font-size: .76rem; padding: 5px 14px; }
+  .top nav button { display: none; }
+  .top .print-m:not([hidden]) { display: inline-flex; }
+  .top nav a { flex-direction: column; gap: 1px; font-size: .74rem; padding: 5px 5px; }
   .top .seg button { padding: 6px 10px; font-size: .9rem; }
   .layout { display: block; overflow: hidden; }
   aside, main { height: 100%; }
@@ -143,5 +168,26 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
   .tenses { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
   .panel { padding: 16px; }
 }
+@media (min-width: 821px) and (max-width: 1260px) { .top { gap: 10px; } .top nav a, .top nav button { padding: 8px 7px; } .top nav svg { display: none; } }
+@media (min-width: 821px) and (max-width: 960px) { .brand span { display: none; } }
+@media (max-width: 460px) { .top:has(.print-m:not([hidden])) .brand span { display: none; } }
 @media (max-width: 370px) { .brand span { display: none; } }
-@media print { .top, aside, .acts, .say, .jump, .back { display: none !important; } body, .layout, main { display: block; height: auto; overflow: visible; } .tense { break-inside: avoid; } }
+@media print {
+  @page { margin: 13mm; }
+  .top, aside, .acts, .say, .jump, .btn.back { display: none !important; }
+  html, body, .layout, main { display: block; height: auto; overflow: visible; background: #fff; padding: 0; }
+  body { font-size: 10pt; line-height: 1.35; }
+  main > * { max-width: none; }
+  .head { background: none; padding: 10px 14px 10px 34px; }
+  .head::before { left: 20px; }
+  .head h1 { font-size: 22pt; }
+  h2 { font-size: 13pt; margin: 14px 0 6px; break-after: avoid; }
+  .tenses { grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .tense { padding: 6px 10px; break-inside: avoid; }
+  .tense p { line-height: 1.4; }
+  .rules details { break-inside: avoid; } .rules { max-width: none; } details:not([open]) { display: none; }
+  .exs li { padding: 5px 12px; break-inside: avoid; }
+  .exs .o { font-size: 10.5pt; } .exs .ar { font-size: 12pt; line-height: 1.5; }
+  a { text-decoration: none; }
+  mark, .head::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

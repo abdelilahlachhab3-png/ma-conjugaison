@@ -1,4 +1,5 @@
 import { norm, conjugateFr, conjugateEn, enRegular, frGroup, frInfinitive } from './conj.js';
+import { RULES, RULE_OF } from './rules.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -108,9 +109,10 @@ function modelExamples(v, l) {
 function exampleHtml(v, l) {
   const real = v.ex.map(i => examples[i]), forms = allForms(v, l), i = l === 'fr' ? 0 : 1;
   const translated = real.some(e => e[0] && e[1]), model = translated ? [] : modelExamples(v, l);
-  const li = e => `<li><div><p class="o" lang="${l}">${highlight(e[i], forms)}</p>${e[1 - i] ? `<p class="t" lang="${l === 'fr' ? 'en' : 'fr'}">${esc(e[1 - i])}</p>` : ''}${e[2] ? `<p class="ar" lang="ar" dir="rtl">${esc(e[2])}</p>` : ''}</div>
+  const li = e => `<li><div><p class="o" lang="${l}">${highlight(e[i], forms)}</p>${e[1 - i] ? `<p class="t" lang="${l === 'fr' ? 'en' : 'fr'}">${esc(e[1 - i])}</p>` : ''}${e[2] ? `<p class="ar" lang="ar" dir="rtl">${esc(e[2])}${e[3] ? ' <span class="auto" lang="fr" dir="ltr" title="Traduction automatique, peut contenir des erreurs">auto</span>' : ''}</p>` : ''}</div>
     <button class="say" type="button" data-say="${esc(e[i])}" data-l="${l}" aria-label="Écouter la phrase">${ICON.say}</button></li>`;
   return `<h2 id="s-ex">Exemples</h2>${real.length ? `<ul class="exs">${real.map(li).join('')}</ul>` : ''}
+    ${real.some(e => e[3]) ? '<p class="note"><span class="auto">auto</span> : arabe traduit automatiquement, une erreur est possible.</p>' : ''}
     ${model.length ? `${real.length ? '<p class="note" style="margin:16px 0 8px">Phrases modèles avec traduction :</p>' : ''}<ul class="exs">${model.map(li).join('')}</ul>
     <p class="note">Verbe rare : ces phrases modèles sont composées automatiquement, faute d’exemple traduit dans la base.</p>` : ''}`;
 }
@@ -137,7 +139,7 @@ function renderVerb() {
     </div></section>
   <div class="jump"><button type="button" data-jump="s-ex">Exemples</button>${moods.map((m, i) => `<button type="button" data-jump="s-${i}">${m.mood}</button>`).join('')}</div>
   ${exampleHtml(v, l)}
-  ${moods.map((m, i) => `<h2 id="s-${i}">${m.mood}</h2><div class="tenses">${m.tenses.map(t => `<section class="tense"><h3>${t.name}
+  ${moods.map((m, i) => `<h2 id="s-${i}">${m.mood}</h2><div class="tenses">${m.tenses.map(t => `<section class="tense"><h3>${RULE_OF[l][m.mood + '|' + t.name] ? `<a href="#/regles/${l}/${RULE_OF[l][m.mood + '|' + t.name]}" title="Voir la règle">${t.name}</a>` : t.name}
       <button class="say" type="button" data-l="${l}" data-say="${esc(t.rows.filter(r => r.form).map(r => (r.pre.replace('il/elle', 'il').replace('ils/elles', 'ils').replace('he/she/it', 'he') + r.form).replace(/(\S+)\/\S+$/, '$1')).join(', '))}" aria-label="Écouter : ${t.name}">${ICON.say}</button></h3>
       ${t.rows.map(r => `<p lang="${l}"><i>${esc(r.pre)}</i>${formHtml(v, l, r.form)}</p>`).join('')}</section>`).join('')}</div>`).join('')}`;
 }
@@ -202,6 +204,22 @@ function endQuiz() {
   quiz = null;
 }
 
+/* ---------- Règles ---------- */
+function renderRules(open) {
+  const table = t => `<div class="tw"><table><thead><tr>${t.head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  $('#main').innerHTML = `<h1>Règles de conjugaison ${lang === 'fr' ? 'française' : 'anglaise'}</h1>
+    <p class="note">Touchez une règle pour l’ouvrir. Pour l’autre langue, utilisez le bouton Français / English en haut.</p>
+    ${RULES[lang].map(([sec, rs]) => `<h2>${sec}</h2><div class="rules">${rs.map(r => `<details id="r-${r.id}"${r.id === open ? ' open' : ''}><summary><span>${r.title}</span><span class="ar" lang="ar" dir="rtl">${r.ar[0]}</span></summary><div class="rule">
+      ${r.use ? `<p>${r.use}</p>` : ''}${r.form ? `<p class="form"><strong>Formation</strong><br>${r.form}</p>` : ''}${r.table ? table(r.table) : ''}
+      ${r.ex ? `<ul class="rex">${r.ex.map(e => `<li>${e}</li>`).join('')}</ul>` : ''}
+      ${r.tips ? `<p><strong>À retenir</strong></p><ul>${r.tips.map(e => `<li>${e}</li>`).join('')}</ul>` : ''}
+      <p class="ar" lang="ar" dir="rtl">${r.ar[1]}</p></div></details>`).join('')}</div>`).join('')}`;
+  if (open) document.getElementById('r-' + open)?.scrollIntoView();
+}
+let closed = [];
+addEventListener('beforeprint', () => { closed = $$('#main details:not([open])'); if (!$('#main details[open]')) closed.forEach(d => { d.open = true; }); else closed = []; });
+addEventListener('afterprint', () => { closed.forEach(d => { d.open = false; }); closed = []; });
+
 /* ---------- Thèmes ---------- */
 const THEMES = [['cahier', 'Cahier'], ['foret', 'Forêt'], ['ocean', 'Océan'], ['violette', 'Violette'], ['coucher', 'Coucher de soleil'], ['contraste', 'Contraste élevé']];
 function renderThemes() {
@@ -227,6 +245,7 @@ function renderInfo() {
     <li>Verbes, définitions et exemples anglais : WordNet 3.1, Princeton University.</li>
     <li>Traductions arabes des verbes : Wiktionnaire anglais (CC BY-SA), extrait par <a href="https://kaikki.org">kaikki.org</a>.</li>
     <li>Phrases traduites (français, anglais, arabe) : <a href="https://tatoeba.org">Tatoeba</a> (CC BY 2.0 FR).</li>
+    <li>Phrases arabes marquées « auto » : traduction automatique OPUS-MT, Université d’Helsinki (CC BY 4.0).</li>
     <li>Traductions : <a href="https://www.wikdict.com">WikDict</a>, d’après le Wiktionnaire (CC BY-SA).</li></ul>
     <p class="note">Les phrases viennent de contributeurs bénévoles et sont associées aux verbes automatiquement : une erreur reste possible.</p></div>`;
 }
@@ -247,6 +266,8 @@ function parse() {
   if (p === 'quiz') return { tab: 'quiz' };
   if (p === 'infos') return { tab: 'info' };
   if (p === 'themes') return { tab: 'themes' };
+  const g = p.match(/^regles(?:\/(fr|en)\/([a-z-]+))?$/);
+  if (g) return { tab: 'rules', lang: g[1], rule: g[2] };
   const m = p.match(/^(fr|en)\/(.+)$/);
   return m && byId[m[1]].has(m[2]) ? { tab: 'verbs', lang: m[1], id: m[2] } : { tab: 'verbs' };
 }
@@ -258,25 +279,28 @@ function go() {
   if (list) lastList = r.tab === 'favs' ? '#/favoris' : '#/';
   document.body.dataset.view = list ? 'list' : 'page';
   document.title = 'Ma Conjugaison';
+  $('#print').disabled = $('#print-m').hidden = !r.id && r.tab !== 'rules';
   if (r.id) {
     const v = byId[r.lang].get(r.id);
     view = { v, l: r.lang, refl: !!v.refl, aux: v.aux === 'e' ? 'être' : 'avoir', from: lastList };
     renderVerb(); document.title = `${label(v, r.lang)} · Ma Conjugaison`;
-  } else if (r.tab === 'quiz') { quiz = null; renderQuizSetup(); } else if (r.tab === 'info') renderInfo(); else if (r.tab === 'themes') renderThemes();
+  } else if (r.tab === 'quiz') { quiz = null; renderQuizSetup(); } else if (r.tab === 'info') renderInfo(); else if (r.tab === 'themes') renderThemes(); else if (r.tab === 'rules') renderRules(r.rule);
   else $('#main').innerHTML = `<p class="empty">${r.tab === 'favs' ? 'Choisissez un de vos favoris dans la liste.' : 'Choisissez un verbe dans la liste, ou cherchez-le : l’infinitif, une forme conjuguée ou sa traduction conviennent.'}</p>`;
-  $('#main').scrollTop = 0; renderList();
+  if (!r.rule) $('#main').scrollTop = 0;
+  renderList();
 }
 function setLang(l) { lang = l; shown = 80; store.set('lang', l); }
 
 document.addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t) return;
   const d = t.dataset;
-  if (d.lang) { setLang(d.lang); $('#list').scrollTop = 0; const r = parse(); if (r.id) location.hash = lastList; else go(); }
+  if (d.lang) { setLang(d.lang); $('#list').scrollTop = 0; const r = parse(); if (r.id) location.hash = lastList; else if (r.rule) location.hash = '#/regles'; else go(); }
   else if (d.order) { order = d.order; store.set('order', order); shown = 80; $('#list').scrollTop = 0; renderList(); }
   else if (d.pick || d.mode) {
     store.set(d.pick ? 'theme' : 'mode', d.pick || d.mode); window.applyTheme();
     const k = d.pick ? 'pick' : 'mode'; $$(`#main [data-${k}]`).forEach(b => b.setAttribute('aria-pressed', b === t));
   }
+  else if (t.id === 'print' || t.id === 'print-m') window.print();
   else if (d.say) say(d.say, d.l);
   else if (d.jump) document.getElementById(d.jump).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   else if (d.key) { const i = $('#ans'); if (!i.readOnly) { i.setRangeText(d.key, i.selectionStart, i.selectionEnd, 'end'); i.focus(); } }
@@ -291,6 +315,9 @@ document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id =
 let timer; $('#q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { shown = 80; $('#list').scrollTop = 0; renderList(); }, 90); });
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(timer); renderList(); const a = $('#list a'); if (a) { location.hash = a.getAttribute('href'); $('#q').blur(); } } });
 addEventListener('hashchange', go);
+// Impression (bouton ou Ctrl+P) : toujours en version claire.
+addEventListener('beforeprint', () => document.documentElement.removeAttribute('data-dark'));
+addEventListener('afterprint', () => window.applyTheme());
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 load().then(go).catch(() => { $('#main').innerHTML = '<p class="empty">Les verbes n’ont pas pu être chargés. Vérifiez la connexion, puis rechargez la page.</p>'; document.body.dataset.view = 'page'; });
