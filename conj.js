@@ -1,7 +1,7 @@
 // Moteur de conjugaison FR / EN — logique pure, sans DOM (testée dans tools/test.mjs).
 
 export const norm = s => s.toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae')
-  .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'").trim();
+  .normalize('NFD').replace(/[\u0300-\u036f\u0640\u064b-\u065f\u0670]/g, '').replace(/ى/g, 'ي').replace(/’/g, "'").trim();
 
 /* ---------- Français ---------- */
 

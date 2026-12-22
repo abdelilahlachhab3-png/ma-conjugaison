@@ -1,17 +1,18 @@
 /* Thème « cahier d'écolier » : encre bleue, marge et terminaisons rouges. */
-:root {
-  color-scheme: light dark;
-  --paper: #fbfcfe; --sheet: #ffffff; --line: #d9e1f0; --rule: #e4eaf6;
-  --ink: #18213b; --soft: #56607c; --blue: #1d3a8f; --blue-bg: #e8edfa; --on-blue: #ffffff;
-  --red: #c22f3f; --green: #1c7a4b; --mark: #fff0b8;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #11162a; --sheet: #182038; --line: #2d3858; --rule: #212b48;
-    --ink: #e8ecf8; --soft: #a3adca; --blue: #9db5ff; --blue-bg: #26325a; --on-blue: #11162a;
-    --red: #ff8d97; --green: #6fd6a0; --mark: #55491a;
-  }
-}
+:root { color-scheme: light; }
+:root[data-dark] { color-scheme: dark; }
+:root, .sw[data-pick=cahier] .l { --paper: #fbfcfe; --sheet: #ffffff; --line: #d9e1f0; --rule: #e4eaf6; --ink: #18213b; --soft: #56607c; --blue: #1d3a8f; --blue-bg: #e8edfa; --on-blue: #ffffff; --red: #c22f3f; --green: #1c7a4b; --mark: #fff0b8; }
+:root[data-dark], .sw[data-pick=cahier] .d { --paper: #11162a; --sheet: #182038; --line: #2d3858; --rule: #212b48; --ink: #e8ecf8; --soft: #a3adca; --blue: #9db5ff; --blue-bg: #26325a; --on-blue: #11162a; --red: #ff8d97; --green: #6fd6a0; --mark: #55491a; }
+:root[data-theme=foret], .sw[data-pick=foret] .l { --paper: #f8fbf8; --sheet: #ffffff; --line: #d3e2d7; --rule: #e1ede4; --ink: #16281e; --soft: #4f6457; --blue: #17633f; --blue-bg: #e0f1e6; --on-blue: #ffffff; --red: #b3471d; --green: #1a7445; --mark: #fbeeb0; }
+:root[data-theme=foret][data-dark], .sw[data-pick=foret] .d { --paper: #0e1a14; --sheet: #15251d; --line: #2a4335; --rule: #1e3328; --ink: #e4f1e9; --soft: #9fb8aa; --blue: #7fd8a8; --blue-bg: #1f4431; --on-blue: #0e1a14; --red: #ffa27a; --green: #7fd8a8; --mark: #50481a; }
+:root[data-theme=ocean], .sw[data-pick=ocean] .l { --paper: #f6fbfc; --sheet: #ffffff; --line: #cde0e5; --rule: #deecef; --ink: #0f2930; --soft: #48636b; --blue: #0b6075; --blue-bg: #daf0f5; --on-blue: #ffffff; --red: #b8325a; --green: #1a7445; --mark: #ffeeb5; }
+:root[data-theme=ocean][data-dark], .sw[data-pick=ocean] .d { --paper: #09191f; --sheet: #10252d; --line: #24434e; --rule: #18323b; --ink: #e0f0f4; --soft: #98b5be; --blue: #6fd3ea; --blue-bg: #163f4c; --on-blue: #09191f; --red: #ff93b0; --green: #74d9a3; --mark: #51491c; }
+:root[data-theme=violette], .sw[data-pick=violette] .l { --paper: #fcfaff; --sheet: #ffffff; --line: #e0d8f0; --rule: #ebe5f7; --ink: #251a3d; --soft: #655a7d; --blue: #5b2fa0; --blue-bg: #eee6fb; --on-blue: #ffffff; --red: #b52a68; --green: #1c7a4b; --mark: #fdeeb4; }
+:root[data-theme=violette][data-dark], .sw[data-pick=violette] .d { --paper: #171126; --sheet: #211934; --line: #3d3158; --rule: #2d2345; --ink: #efe9fb; --soft: #b3a8cb; --blue: #c3a6ff; --blue-bg: #3a2a61; --on-blue: #171126; --red: #ff93bd; --green: #74d9a3; --mark: #54481d; }
+:root[data-theme=coucher], .sw[data-pick=coucher] .l { --paper: #fffaf6; --sheet: #ffffff; --line: #f0dccd; --rule: #f7e8dd; --ink: #3a1f17; --soft: #7a5a4d; --blue: #a63d12; --blue-bg: #fde8dc; --on-blue: #ffffff; --red: #8c2f7d; --green: #1c7a4b; --mark: #ffeea6; }
+:root[data-theme=coucher][data-dark], .sw[data-pick=coucher] .d { --paper: #201310; --sheet: #2d1c17; --line: #523529; --rule: #3c2720; --ink: #fbece4; --soft: #cfaea0; --blue: #ffac85; --blue-bg: #56301f; --on-blue: #201310; --red: #f3a2e4; --green: #7fd8a8; --mark: #57491a; }
+:root[data-theme=contraste], .sw[data-pick=contraste] .l { --paper: #ffffff; --sheet: #ffffff; --line: #6b6b6b; --rule: #e6e6e6; --ink: #000000; --soft: #333333; --blue: #00308f; --blue-bg: #dbe6ff; --on-blue: #ffffff; --red: #a80016; --green: #005c2e; --mark: #ffe96b; }
+:root[data-theme=contraste][data-dark], .sw[data-pick=contraste] .d { --paper: #000000; --sheet: #000000; --line: #9a9a9a; --rule: #2a2a2a; --ink: #ffffff; --soft: #dddddd; --blue: #ffe14d; --blue-bg: #333000; --on-blue: #000000; --red: #ff9d9d; --green: #7dffb2; --mark: #5c5200; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; height: 100dvh; display: flex; flex-direction: column; }
@@ -87,8 +88,25 @@ h2 { font-size: 1.3rem; margin-top: 34px; margin-bottom: 12px; }
 .exs li + li { border-top: 1px solid var(--line); }
 .exs .o { font-size: 1.05rem; }
 .exs .t { color: var(--soft); }
+/* Arabe : aligné à droite dans les phrases, à la suite du reste ailleurs */
+.ar { font-family: "Segoe UI", "Noto Naskh Arabic", "Geeza Pro", Tahoma, sans-serif; line-height: 1.75; }
+.exs li > div { flex: 1; min-width: 0; }
+.exs .ar { font-size: 1.12rem; text-align: right; }
+.head .tr.ar { font-size: 1.3rem; text-align: left; margin-top: 2px; }
+#list small.ar { font-size: .95rem; text-align: left; }
 mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 2px; }
 .note { color: var(--soft); font-size: .9rem; margin-top: 8px; max-width: 70ch; }
+
+/* Choix du thème */
+.themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 14px; max-width: 760px; }
+.sw { border: 2px solid var(--line); border-radius: 12px; padding: 0; overflow: hidden; background: var(--sheet); text-align: left; }
+.sw:hover { border-color: var(--soft); }
+.sw[aria-pressed=true] { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue); }
+.sw > span { display: grid; grid-template-columns: 1fr 1fr; }
+.sw .l, .sw .d { background: var(--sheet); color: var(--blue); padding: 16px 12px; font-size: 1.15rem; font-weight: 700; border-bottom: 1px solid var(--line); }
+.sw em { font-style: normal; color: var(--red); }
+.sw strong { display: flex; justify-content: space-between; padding: 10px 12px; font-weight: 600; }
+.sw[aria-pressed=true] strong::after { content: "✓"; color: var(--blue); }
 
 /* Quiz et infos */
 .panel { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 24px; max-width: 680px; margin-top: 18px; }

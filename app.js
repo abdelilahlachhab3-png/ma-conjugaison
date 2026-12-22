@@ -22,11 +22,11 @@ async function load() {
   }));
   templates = f.templates; examples = x;
   templates.forEach((t, i) => { tplNorm[i] = new Set(t.flat().filter(z => z !== null).map(norm)); });
-  verbs.fr = f.verbs.map(([inf, stem, tpl, fl, n, tr, ex]) => ({ id: inf, inf, stem, tpl, n, tr, ex, key: norm(inf), sk: norm(inf.slice(0, stem)),
+  verbs.fr = f.verbs.map(([inf, stem, tpl, fl, n, tr, ex, ar]) => ({ ar, ark: ar.map(norm), id: inf, inf, stem, tpl, n, tr, ex, key: norm(inf), sk: norm(inf.slice(0, stem)),
     aux: fl.includes('e') ? 'e' : 'a', both: fl.includes('b'), refl: fl.includes('r'), asp: fl.includes('h'), trans: fl.includes('t') }));
-  verbs.en = e.verbs.map(([inf, fm, alt, n, tr, ex, def, fl]) => {
+  verbs.en = e.verbs.map(([inf, fm, alt, n, tr, ex, def, fl, ar]) => {
     const [past, pp, ger, s3] = Array.isArray(fm) ? fm : enRegular(inf, fm === 1), modal = fl.includes('m');
-    return { id: modal ? inf + '*' : inf, inf, past, pp, ger, s3, alt: alt || [], n, tr, ex, def, key: norm(inf), modal, irr: fl.includes('i'), trans: fl.includes('t') };
+    return { ar, ark: ar.map(norm), id: modal ? inf + '*' : inf, inf, past, pp, ger, s3, alt: alt || [], n, tr, ex, def, key: norm(inf), modal, irr: fl.includes('i'), trans: fl.includes('t') };
   });
   for (const l of ['fr', 'en']) {
     for (const v of verbs[l]) byId[l].set(v.id, v);
@@ -42,6 +42,10 @@ function search(raw) {
   const all = order === 'az' ? verbs[lang] : verbs[lang + 'Freq'];
   const q = norm(raw).replace(/^(se |s'|to )(?=.)/, '');
   if (!q) return all.map(v => [v]);
+  if (/[\u0600-\u06ff]/.test(q)) {
+    const vs = verbs[lang + 'Freq'];
+    return [...vs.filter(v => v.ark.includes(q)), ...vs.filter(v => !v.ark.includes(q) && v.ark.some(x => x.startsWith(q)))].map(v => [v]);
+  }
   const buckets = [[], [], [], [], [], []];
   for (const v of verbs[lang + 'Freq']) {
     if (v.key === q) buckets[0].push([v]);
@@ -60,11 +64,11 @@ function renderList() {
   const route = parse(), favOnly = route.tab === 'favs', q = $('#q').value;
   let res = search(q);
   if (favOnly) res = res.filter(([v]) => favs.has(lang + ':' + v.id));
-  $('#q').placeholder = lang === 'fr' ? 'manger, vais, to eat…' : 'eat, went, manger…';
+  $('#q').placeholder = lang === 'fr' ? 'manger, vais, eat, أكل…' : 'eat, went, manger, أكل…';
   $('#count').textContent = favOnly ? `${res.length} favori${res.length > 1 ? 's' : ''}`
     : `${res.length.toLocaleString('fr-FR')} verbe${res.length > 1 ? 's' : ''} ${lang === 'fr' ? 'français' : 'anglais'}`;
   $('#list').innerHTML = res.slice(0, shown).map(([v, why]) =>
-    `<li><a href="${link(v)}"${v.id === route.id && lang === route.lang ? ' aria-current="page"' : ''}><b lang="${lang}">${esc(label(v))}</b><small>${esc(why || v.tr.slice(0, 3).join(', ') || v.def || '')}</small></a></li>`).join('')
+    `<li><a href="${link(v)}"${v.id === route.id && lang === route.lang ? ' aria-current="page"' : ''}><b lang="${lang}">${esc(label(v))}</b><small>${esc(why || v.tr.slice(0, 3).join(', ') || v.def || '')}</small>${v.ar.length ? `<small class="ar" lang="ar" dir="rtl">${esc(v.ar.slice(0, 2).join('، '))}</small>` : ''}</a></li>`).join('')
     + (res.length > shown ? '<li><button class="btn" type="button" id="more">Afficher la suite</button></li>' : '')
     || `<li class="empty" style="padding:16px">${favOnly ? 'Aucun favori ici. Ouvrez un verbe et touchez l’étoile pour l’ajouter.' : `Aucun verbe trouvé. Vérifiez l’orthographe, ou changez de langue en haut.`}</li>`;
   $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
@@ -104,7 +108,7 @@ function modelExamples(v, l) {
 function exampleHtml(v, l) {
   const real = v.ex.map(i => examples[i]), forms = allForms(v, l), i = l === 'fr' ? 0 : 1;
   const translated = real.some(e => e[0] && e[1]), model = translated ? [] : modelExamples(v, l);
-  const li = e => `<li><div><p class="o" lang="${l}">${highlight(e[i], forms)}</p>${e[1 - i] ? `<p class="t" lang="${l === 'fr' ? 'en' : 'fr'}">${esc(e[1 - i])}</p>` : ''}</div>
+  const li = e => `<li><div><p class="o" lang="${l}">${highlight(e[i], forms)}</p>${e[1 - i] ? `<p class="t" lang="${l === 'fr' ? 'en' : 'fr'}">${esc(e[1 - i])}</p>` : ''}${e[2] ? `<p class="ar" lang="ar" dir="rtl">${esc(e[2])}</p>` : ''}</div>
     <button class="say" type="button" data-say="${esc(e[i])}" data-l="${l}" aria-label="Écouter la phrase">${ICON.say}</button></li>`;
   return `<h2 id="s-ex">Exemples</h2>${real.length ? `<ul class="exs">${real.map(li).join('')}</ul>` : ''}
     ${model.length ? `${real.length ? '<p class="note" style="margin:16px 0 8px">Phrases modèles avec traduction :</p>' : ''}<ul class="exs">${model.map(li).join('')}</ul>
@@ -123,7 +127,7 @@ function renderVerb() {
   const impers = fr && !templates[v.tpl][0][0];
   $('#main').innerHTML = `<a class="btn back" href="${view.from}">← Liste</a>
   <section class="head"><h1 lang="${l}">${esc(title)}</h1>
-    ${tr ? `<p class="tr" lang="${other}">${tr}</p>` : ''}${v.def && !v.modal ? `<p class="def" lang="en">${esc(v.def)}</p>` : ''}
+    ${tr ? `<p class="tr" lang="${other}">${tr}</p>` : ''}${v.ar.length ? `<p class="tr ar" lang="ar" dir="rtl">${esc(v.ar.join('، '))}</p>` : ''}${v.def && !v.modal ? `<p class="def" lang="en">${esc(v.def)}</p>` : ''}
     <div class="tags">${tags.join('')}</div>
     <div class="acts">
       <button class="btn" type="button" data-say="${esc(fr ? title : v.inf)}" data-l="${l}">${ICON.say}Écouter</button>
@@ -171,7 +175,7 @@ function nextQ() {
     if (!rows?.length) continue;
     const r = rnd(rows); quiz.n++; quiz.cur = { v, T, r, done: false };
     $('#main').innerHTML = `<h1>Question ${quiz.n} sur 10</h1><form class="panel" id="qa"><p class="ask" lang="${quiz.l}">${esc(label(v, quiz.l))}</p>
-      <p>${tname(T, quiz.l)}${v.tr[0] ? ` · ${esc(v.tr[0])}` : ''}</p>
+      <p>${tname(T, quiz.l)}${v.tr[0] ? ` · ${esc(v.tr[0])}` : ''}${v.ar[0] ? ` · <bdi class="ar" lang="ar">${esc(v.ar[0])}</bdi>` : ''}</p>
       <label class="answer"><span lang="${quiz.l}">${esc(r.pre)}</span><input type="text" id="ans" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Votre réponse"></label>
       ${quiz.l === 'fr' ? `<div class="keys">${[...'éèêëàâçîïôûùœ'].map(c => `<button type="button" data-key="${c}">${c}</button>`).join('')}</div>` : ''}
       <p class="res" id="qr" role="status"></p><button class="btn main" id="qb">Vérifier</button></form><p class="note">Score : ${quiz.ok}</p>`;
@@ -198,6 +202,16 @@ function endQuiz() {
   quiz = null;
 }
 
+/* ---------- Thèmes ---------- */
+const THEMES = [['cahier', 'Cahier'], ['foret', 'Forêt'], ['ocean', 'Océan'], ['violette', 'Violette'], ['coucher', 'Coucher de soleil'], ['contraste', 'Contraste élevé']];
+function renderThemes() {
+  const cur = store.get('theme', 'cahier'), mode = store.get('mode', 'auto'), word = 'parl<em>er</em>';
+  $('#main').innerHTML = `<h1>Thèmes</h1><h2>Luminosité</h2><div class="seg" role="group" aria-label="Luminosité">${[['auto', 'Automatique'], ['light', 'Clair'], ['dark', 'Sombre']]
+    .map(([k, n]) => `<button type="button" data-mode="${k}" aria-pressed="${k === mode}">${n}</button>`).join('')}</div>
+    <p class="note">Automatique suit le réglage de votre appareil.</p>
+    <h2>Couleurs</h2><div class="themes">${THEMES.map(([k, n]) => `<button class="sw" type="button" data-pick="${k}" aria-pressed="${k === cur}"><span aria-hidden="true"><span class="l">${word}</span><span class="d">${word}</span></span><strong>${n}</strong></button>`).join('')}</div>`;
+}
+
 /* ---------- Installation et infos ---------- */
 let installEvt = null;
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
@@ -211,7 +225,8 @@ function renderInfo() {
     <h2>Sources</h2><ul>
     <li>Conjugaisons françaises : LEFFF (B. Sagot, licence LGPL-LR), paquets RosaeNLG (Apache 2.0).</li>
     <li>Verbes, définitions et exemples anglais : WordNet 3.1, Princeton University.</li>
-    <li>Phrases traduites : <a href="https://tatoeba.org">Tatoeba</a> (CC BY 2.0 FR).</li>
+    <li>Traductions arabes des verbes : Wiktionnaire anglais (CC BY-SA), extrait par <a href="https://kaikki.org">kaikki.org</a>.</li>
+    <li>Phrases traduites (français, anglais, arabe) : <a href="https://tatoeba.org">Tatoeba</a> (CC BY 2.0 FR).</li>
     <li>Traductions : <a href="https://www.wikdict.com">WikDict</a>, d’après le Wiktionnaire (CC BY-SA).</li></ul>
     <p class="note">Les phrases viennent de contributeurs bénévoles et sont associées aux verbes automatiquement : une erreur reste possible.</p></div>`;
 }
@@ -231,6 +246,7 @@ function parse() {
   if (p === 'favoris') return { tab: 'favs' };
   if (p === 'quiz') return { tab: 'quiz' };
   if (p === 'infos') return { tab: 'info' };
+  if (p === 'themes') return { tab: 'themes' };
   const m = p.match(/^(fr|en)\/(.+)$/);
   return m && byId[m[1]].has(m[2]) ? { tab: 'verbs', lang: m[1], id: m[2] } : { tab: 'verbs' };
 }
@@ -246,7 +262,7 @@ function go() {
     const v = byId[r.lang].get(r.id);
     view = { v, l: r.lang, refl: !!v.refl, aux: v.aux === 'e' ? 'être' : 'avoir', from: lastList };
     renderVerb(); document.title = `${label(v, r.lang)} · Ma Conjugaison`;
-  } else if (r.tab === 'quiz') { quiz = null; renderQuizSetup(); } else if (r.tab === 'info') renderInfo();
+  } else if (r.tab === 'quiz') { quiz = null; renderQuizSetup(); } else if (r.tab === 'info') renderInfo(); else if (r.tab === 'themes') renderThemes();
   else $('#main').innerHTML = `<p class="empty">${r.tab === 'favs' ? 'Choisissez un de vos favoris dans la liste.' : 'Choisissez un verbe dans la liste, ou cherchez-le : l’infinitif, une forme conjuguée ou sa traduction conviennent.'}</p>`;
   $('#main').scrollTop = 0; renderList();
 }
@@ -257,6 +273,10 @@ document.addEventListener('click', async e => {
   const d = t.dataset;
   if (d.lang) { setLang(d.lang); $('#list').scrollTop = 0; const r = parse(); if (r.id) location.hash = lastList; else go(); }
   else if (d.order) { order = d.order; store.set('order', order); shown = 80; $('#list').scrollTop = 0; renderList(); }
+  else if (d.pick || d.mode) {
+    store.set(d.pick ? 'theme' : 'mode', d.pick || d.mode); window.applyTheme();
+    const k = d.pick ? 'pick' : 'mode'; $$(`#main [data-${k}]`).forEach(b => b.setAttribute('aria-pressed', b === t));
+  }
   else if (d.say) say(d.say, d.l);
   else if (d.jump) document.getElementById(d.jump).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   else if (d.key) { const i = $('#ans'); if (!i.readOnly) { i.setRangeText(d.key, i.selectionStart, i.selectionEnd, 'end'); i.focus(); } }
