@@ -15,31 +15,39 @@
 </head>
 <body>
 <header class="top">
+  <button class="btn burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <a class="brand" href="#/"><img src="icons/icon.svg" alt="" width="30" height="30"><span>Ma Conjugaison</span></a>
   <div class="seg" role="group" aria-label="Langue des verbes">
     <button type="button" data-lang="fr">Français</button>
     <button type="button" data-lang="en">English</button>
   </div>
-  <button class="btn print-m" id="print-m" aria-label="Imprimer la page" type="button" title="Imprimer la page" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/></svg></button>
+  <button class="btn print-m" id="print-m" data-print aria-label="Imprimer la page" type="button" title="Imprimer la page" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/></svg></button>
   <nav aria-label="Navigation">
     <a href="#/" data-tab="verbs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Verbes</a>
     <a href="#/regles" data-tab="rules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-2-1.5-5-2-8-2v13c3 0 6 .5 8 2 2-1.5 5-2 8-2V5c-3 0-6 .5-8 2zM12 7v13"/></svg>Règles</a>
     <a href="#/quiz" data-tab="quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>Quiz</a>
     <a href="#/favoris" data-tab="favs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>Favoris</a>
-    <button id="print" type="button" title="Imprimer la page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/></svg><span>Imprimer</span></button>
-    <a href="#/themes" data-tab="themes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 100 16c1.5 0 2-1 1.5-2s0-2.5 1.5-2.5H17a3 3 0 003-3C20 7.5 16.5 4 12 4zM8 11h.01M11 8h.01M15.5 9h.01"/></svg>Thèmes</a>
-    <a href="#/infos" data-tab="info"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m-4-4l4 4 4-4M5 19h14"/></svg>Installer</a>
+    <a class="more" href="#/historique" data-tab="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v4h4M4.6 8A8 8 0 1112 20a8 8 0 01-8-8M12 8v4l3 2"/></svg>Historique</a>
+    <button class="more" id="print" data-print type="button" title="Imprimer la page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/></svg><span>Imprimer</span></button>
+    <a class="more" href="#/parametres" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="3"/><circle cx="10" cy="17" r="3"/></svg>Paramètres</a>
+    <a class="more" href="#/infos" data-tab="info"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m-4-4l4 4 4-4M5 19h14"/></svg>Installer</a>
   </nav>
 </header>
+<dialog id="menu" aria-label="Menu">
+  <div class="mh"><img src="icons/icon.svg" alt="" width="44" height="44"><div><strong>Ma Conjugaison</strong><span>Français, anglais et arabe</span></div>
+    <button type="button" id="menu-x" aria-label="Fermer le menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ml"></div>
+</dialog>
 <div class="layout">
   <aside id="side">
     <div class="search">
       <input id="q" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Chercher un verbe">
-      <div class="seg small" role="group" aria-label="Ordre de la liste">
+      <div class="seg small" id="order" role="group" aria-label="Ordre de la liste">
         <button type="button" data-order="freq">Courants d'abord</button>
         <button type="button" data-order="az">A → Z</button>
       </div>
       <p id="count" role="status"></p>
+      <button class="btn" type="button" id="clear" data-clear hidden>Effacer l’historique</button>
     </div>
     <ul id="list"></ul>
   </aside>
