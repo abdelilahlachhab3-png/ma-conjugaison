@@ -39,6 +39,16 @@ const link = (v, l = lang) => `#/${l}/${encodeURIComponent(v.id)}`;
 
 /* ---------- Liste et recherche ---------- */
 const enFormsOf = v => [v.past, v.pp, v.ger, v.s3, ...v.alt.flat(), ...(v.inf === 'be' ? ['am', 'are', 'were'] : [])].filter(Boolean);
+// Doubles formes admises : retrouvées par la recherche et signalées dans la fiche.
+const ayForm = q => q.replace(/ai(e|es|ent|er[a-z]+)$/, 'ay$1');
+const variantOf = (v, q) => (v.key === 'pouvoir' ? q === 'puis' : /^r?asseoir$/.test(v.key) ? /^r?asso[iy]/.test(q) && q[0] === v.key[0]
+  : /ayer$/.test(v.key) && ayForm(q) !== q && ayForm(q).startsWith(v.sk) && tplNorm[v.tpl].has(ayForm(q).slice(v.sk.length)));
+function variantNote(v) {
+  if (v.inf === 'pouvoir') return 'Dans un style soigné, « je <b>puis</b> » peut remplacer « je peux ». Dans une question avec le sujet inversé, seule cette forme convient : « <b>puis-je</b> ? ».';
+  if (/^r?asseoir$/.test(v.inf)) { const p = v.inf.slice(0, -4); return `Autre conjugaison admise : <b>j’${p}ois, il ${p}oit, nous ${p}oyons, ils ${p}oient, j’${p}oirai</b>.`.replace(/j’r/g, 'je r'); }
+  if (/ayer$/.test(v.inf)) { const p = v.inf.slice(0, -3), je = /^[aeiouéèê]/.test(p) ? 'j’' : 'je '; return `Deux écritures admises devant un e muet : <b>${je}${p}ye</b> ou <b>${je}${p}ie</b>, <b>${je}${p}yerai</b> ou <b>${je}${p}ierai</b>.`; }
+  return '';
+}
 function search(raw) {
   const all = order === 'az' ? verbs[lang] : verbs[lang + 'Freq'];
   const q = norm(raw).replace(/^(se |s'|to )(?=.)/, '');
@@ -50,7 +60,7 @@ function search(raw) {
   const buckets = [[], [], [], [], [], []];
   for (const v of verbs[lang + 'Freq']) {
     if (v.key === q) buckets[0].push([v]);
-    else if (lang === 'fr' ? q.startsWith(v.sk) && tplNorm[v.tpl].has(q.slice(v.sk.length)) || (/^r?asseoir$/.test(v.key) && /^r?asso[iy]/.test(q) && q[0] === v.key[0]) : enFormsOf(v).includes(q)) buckets[1].push([v, `« ${raw.trim()} » est une forme de ce verbe`]);
+    else if (lang === 'fr' ? q.startsWith(v.sk) && tplNorm[v.tpl].has(q.slice(v.sk.length)) || variantOf(v, q) : enFormsOf(v).includes(q)) buckets[1].push([v, `« ${raw.trim()} » est une forme de ce verbe`]);
     else if (v.key.startsWith(q)) buckets[2].push([v]);
     else {
       const t = v.tr.find(x => norm(x).replace(/^(se |s')/, '') === q);
@@ -153,6 +163,7 @@ function renderVerb() {
     </div></section>
   <div class="jump"><button type="button" data-jump="s-ex">Exemples</button>${moods.map((m, i) => `<button type="button" data-jump="s-${i}">${m.mood}</button>`).join('')}</div>
   ${exampleHtml(v, l)}
+  ${fr && variantNote(v) ? `<p class="variant">${variantNote(v)}</p>` : ''}
   ${moods.map((m, i) => `<h2 id="s-${i}">${m.mood}</h2><div class="tenses">${m.tenses.map(t => `<section class="tense"><h3>${RULE_OF[l][m.mood + '|' + t.name] ? `<a href="#/regles/${l}/${RULE_OF[l][m.mood + '|' + t.name]}" title="Voir la règle">${t.name}</a>` : t.name}
       <button class="say" type="button" data-l="${l}" data-say="${esc(t.rows.filter(r => r.form).map(r => (r.pre.replace('il/elle', 'il').replace('ils/elles', 'ils').replace('he/she/it', 'he') + r.form).replace(/(\S+)\/\S+$/, '$1')).join(', '))}" aria-label="Écouter : ${t.name}">${ICON.say}</button></h3>
       ${t.rows.map(r => `<p lang="${l}"><i>${esc(r.pre)}</i>${formHtml(v, l, r.form)}</p>`).join('')}</section>`).join('')}</div>`).join('')}`;
